@@ -1,0 +1,518 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aftervision</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #111216;
+  color: white;
+  font-family: Arial, sans-serif;
+  overflow: hidden;
+}
+
+button {
+  cursor: pointer;
+  color: white;
+  background: #24262d;
+  border: 1px solid #383a43;
+  border-radius: 7px;
+  padding: 10px 14px;
+}
+
+button:hover {
+  background: #383b46;
+}
+
+.topbar {
+  height: 65px;
+  background: #191b20;
+  border-bottom: 1px solid #33353b;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+}
+
+.brand {
+  font-size: 19px;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+
+.project {
+  color: #aaa;
+  font-size: 12px;
+  margin-top: 5px;
+}
+
+.export {
+  background: #80bafa;
+  color: #10141b;
+  font-weight: bold;
+  padding: 13px 23px;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: 76px 1fr;
+  height: calc(100dvh - 65px);
+}
+
+.sidebar {
+  background: #191b20;
+  border-right: 1px solid #30323a;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  padding-top: 18px;
+}
+
+.tool {
+  width: 60px;
+  border: none;
+  background: transparent;
+  font-size: 12px;
+  color: #aaa;
+  padding: 9px 2px;
+}
+
+.tool span {
+  display: block;
+  font-size: 22px;
+  margin-bottom: 7px;
+}
+
+.tool.active {
+  color: #90c7ff;
+  background: #292d37;
+}
+
+.main {
+  display: grid;
+  grid-template-rows: 1fr 64px 1fr;
+  min-width: 0;
+}
+
+.editor {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #111216;
+  overflow: hidden;
+}
+
+.canvas {
+  width: min(42%, 420px);
+  height: 95%;
+  background: #050507;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  border: 1px solid #292b32;
+}
+
+.canvas video,
+.canvas img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: none;
+}
+
+.canvas-text {
+  position: absolute;
+  color: white;
+  font-size: 25px;
+  font-weight: bold;
+  text-align: center;
+  pointer-events: none;
+  text-shadow: 0 2px 8px black;
+}
+
+.placeholder {
+  text-align: center;
+  color: #aaa;
+}
+
+.placeholder h3 {
+  color: white;
+}
+
+.placeholder button {
+  background: #91c8ff;
+  color: #10141b;
+  font-weight: bold;
+  margin: 8px;
+}
+
+.transport {
+  background: #191b20;
+  border-top: 1px solid #333;
+  border-bottom: 1px solid #333;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 25px;
+}
+
+.transport button {
+  background: transparent;
+  border: none;
+  font-size: 19px;
+}
+
+.timeline {
+  background: #191b20;
+  overflow: auto;
+  padding: 12px;
+}
+
+.timeline-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #333;
+  padding-bottom: 13px;
+}
+
+.layers {
+  margin-top: 18px;
+}
+
+.layer {
+  height: 48px;
+  border: 1px solid #514080;
+  background: #29243a;
+  border-radius: 6px;
+  margin-bottom: 9px;
+  display: flex;
+  align-items: center;
+  padding: 10px;
+  color: #d3c3ff;
+  font-size: 13px;
+  justify-content: space-between;
+}
+
+.layer button {
+  padding: 4px 9px;
+}
+
+input[type=file] {
+  display: none;
+}
+
+input[type=range] {
+  accent-color: #91c8ff;
+}
+
+#seek {
+  width: 100%;
+  margin-top: 10px;
+}
+
+@media(max-width:600px) {
+  .workspace {
+    grid-template-columns: 60px 1fr;
+  }
+
+  .canvas {
+    width: 75%;
+    height: 90%;
+  }
+
+  .transport {
+    gap: 10px;
+  }
+
+  .topbar {
+    padding: 0 9px;
+  }
+
+  .brand {
+    font-size: 15px;
+  }
+
+  .main {
+    grid-template-rows: 1fr 55px 1fr;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header class="topbar">
+  <div>
+    <div class="brand">AFTERVISION</div>
+    <div class="project">Untitled project · 1080 × 1920 · 30 fps</div>
+  </div>
+
+  <button class="export" onclick="exportProject()">
+    Export ↥
+  </button>
+</header>
+
+<div class="workspace">
+
+  <aside class="sidebar">
+    <button class="tool active" onclick="openMedia()">
+      <span>＋</span>Media
+    </button>
+
+    <button class="tool" onclick="addText()">
+      <span>Ｔ</span>Text
+    </button>
+
+    <button class="tool" onclick="showEdit()">
+      <span>☷</span>Edit
+    </button>
+
+    <button class="tool" onclick="showEffects()">
+      <span>✧</span>Effects
+    </button>
+
+    <button class="tool" onclick="addLayer()">
+      <span>▱</span>Layer
+    </button>
+  </aside>
+
+  <main class="main">
+
+    <section class="editor">
+
+      <div class="canvas" id="canvas">
+
+        <div class="placeholder" id="placeholder">
+          <h3>This is your canvas.</h3>
+          <p>Bring in a moment. Make it move.</p>
+          <button onclick="openMedia()">Import media</button>
+          <button onclick="addText()">Add text</button>
+        </div>
+
+        <video id="video" playsinline></video>
+        <img id="image">
+
+        <div class="canvas-text" id="canvasText"></div>
+
+      </div>
+
+      <input type="file" id="mediaInput"
+        accept="video/*,image/*">
+
+    </section>
+
+    <section class="transport">
+
+      <button onclick="video.currentTime=0">|◀</button>
+      <button onclick="skip(-1)">◀</button>
+      <button onclick="togglePlay()" id="playButton">▶</button>
+      <button onclick="skip(1)">▶</button>
+      <button onclick="video.currentTime=video.duration||0">▶|</button>
+
+    </section>
+
+    <section class="timeline">
+
+      <div class="timeline-header">
+        <strong>Timeline</strong>
+        <div>
+          <button onclick="addLayer()">＋ Layer</button>
+          <button onclick="addText()">＋ Text</button>
+        </div>
+      </div>
+
+      <p style="color:#999;font-size:12px">
+        VIDEO TRACKS
+      </p>
+
+      <div class="layers" id="layers">
+        <p style="color:#888;font-size:13px">
+          Your story starts here.
+        </p>
+      </div>
+
+      <p style="color:#999;font-size:12px">
+        PLAYBACK POSITION
+      </p>
+
+      <input type="range" id="seek"
+        min="0" max="100" value="0">
+
+      <p style="color:#888;font-size:12px" id="time">
+        00:00 / 00:00
+      </p>
+
+    </section>
+
+  </main>
+</div>
+
+<script>
+
+const video = document.getElementById("video");
+const image = document.getElementById("image");
+const input = document.getElementById("mediaInput");
+const placeholder = document.getElementById("placeholder");
+const canvasText = document.getElementById("canvasText");
+const layers = document.getElementById("layers");
+const seek = document.getElementById("seek");
+
+let mediaURL = null;
+let layerCount = 0;
+
+function openMedia() {
+  input.click();
+}
+
+input.addEventListener("change", () => {
+  const file = input.files[0];
+  if (!file) return;
+
+  if (mediaURL) URL.revokeObjectURL(mediaURL);
+
+  mediaURL = URL.createObjectURL(file);
+
+  placeholder.style.display = "none";
+  video.style.display = "none";
+  image.style.display = "none";
+
+  if (file.type.startsWith("video/")) {
+    video.src = mediaURL;
+    video.style.display = "block";
+    video.load();
+    addLayer(file.name);
+  } else if (file.type.startsWith("image/")) {
+    image.src = mediaURL;
+    image.style.display = "block";
+    addLayer(file.name);
+  }
+});
+
+function togglePlay() {
+  if (!video.src) return;
+
+  if (video.paused) {
+    video.play();
+    document.getElementById("playButton").textContent = "Ⅱ";
+  } else {
+    video.pause();
+    document.getElementById("playButton").textContent = "▶";
+  }
+}
+
+function skip(direction) {
+  if (!video.src) return;
+  video.currentTime += direction;
+}
+
+video.addEventListener("timeupdate", () => {
+  if (video.duration) {
+    seek.value = video.currentTime / video.duration * 100;
+  }
+
+  document.getElementById("time").textContent =
+    formatTime(video.currentTime) + " / " +
+    formatTime(video.duration || 0);
+});
+
+seek.addEventListener("input", () => {
+  if (video.duration) {
+    video.currentTime = seek.value / 100 * video.duration;
+  }
+});
+
+function formatTime(seconds) {
+  const minutes = Math.floor(seconds / 60);
+  const secs = Math.floor(seconds % 60);
+  return String(minutes).padStart(2,"0") + ":" +
+         String(secs).padStart(2,"0");
+}
+
+function addLayer(name) {
+  layerCount++;
+
+  if (layers.querySelector("p")) {
+    layers.innerHTML = "";
+  }
+
+  const layer = document.createElement("div");
+  layer.className = "layer";
+
+  const title = name || "Video Layer " + layerCount;
+
+  layer.innerHTML = `
+    <span>${escapeHTML(title)}</span>
+    <button onclick="this.parentElement.remove()">✕</button>
+  `;
+
+  layers.appendChild(layer);
+}
+
+function addText() {
+  const text = prompt("Enter your text:");
+
+  if (!text) return;
+
+  canvasText.textContent = text;
+  addLayer("Text: " + text);
+}
+
+function showEdit() {
+  alert("Edit tools: Import media, playback and timeline controls are available.");
+}
+
+function showEffects() {
+  alert("Effects panel: More visual effects are coming in the next version.");
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[char]);
+}
+
+function exportProject() {
+  const project = {
+    name: "Aftervision",
+    version: "1.0",
+    resolution: "1080x1920",
+    fps: 30,
+    layers: layerCount
+  };
+
+  const blob = new Blob(
+    [JSON.stringify(project,null,2)],
+    {type:"application/json"}
+  );
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = "Aftervision-project.json";
+  link.click();
+
+  URL.revokeObjectURL(url);
+}
+
+</script>
+
+</body>
+</html>
